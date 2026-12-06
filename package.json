@@ -1,0 +1,12 @@
+{
+  "name": "web-tutorial-video",
+  "private": true,
+  "type": "module",
+  "description": "录制网页产品教程视频与宣传短片的 agent skill",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.62.1"
+  }
+}

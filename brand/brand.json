@@ -1,0 +1,57 @@
+{
+  "color": {
+    "brand": "#1476ff",
+    "logoGradient": ["#5addf8", "#1476ff", "#655af8"],
+    "text": "#111827",
+    "textSecondary": "#4b5563",
+    "textTertiary": "#6b7280",
+    "bgFrom": "#f6f8fb",
+    "bgTo": "#e8edf4",
+    "bgFlat": "#f1f4f8",
+    "captionBg": "rgba(17,24,39,.92)",
+    "dim": "rgba(15,23,42,.5)"
+  },
+  "font": {
+    "sans": "\"TV Sans\", Helvetica, Arial, \"PingFang SC\", \"Microsoft YaHei\", \"微软雅黑\", \"HarmonyOS Sans SC\", \"Noto Sans SC\", \"Noto Sans CJK SC\", sans-serif",
+    "mono": "Monaco, Consolas, \"DejaVu Sans Mono\", monospace",
+    "files": {
+      "400": "brand/fonts/noto-sans-sc-chinese-simplified-400.woff2",
+      "700": "brand/fonts/noto-sans-sc-chinese-simplified-700.woff2"
+    }
+  },
+  "type": {
+    "hero": 72,
+    "heading": 58,
+    "lead": 32,
+    "caption": 30,
+    "captionPromo": 34,
+    "meta": 22,
+    "tag": 15
+  },
+  "radius": {
+    "window": 14,
+    "caption": 14,
+    "pill": 999
+  },
+  "safe": {
+    "x": 96,
+    "y": 54,
+    "captionBottom": 170
+  },
+  "motion": {
+    "productive": {
+      "in": 180,
+      "out": 140,
+      "easing": "cubic-bezier(0.2,0,0.38,0.9)"
+    },
+    "expressive": {
+      "in": 420,
+      "out": 300,
+      "easing": "cubic-bezier(0.05,0.7,0.1,1)"
+    },
+    "zoom": {
+      "baseMs": 600,
+      "perLnMs": 550
+    }
+  }
+}
