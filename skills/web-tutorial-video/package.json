@@ -1,0 +1,14 @@
+{
+  "name": "web-tutorial-video",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "录制网页产品教程视频与宣传短片的 agent skill",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.62.1"
+  }
+}

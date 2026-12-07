@@ -1,12 +1,20 @@
 {
-  "name": "web-tutorial-video",
+  "name": "web-tutorial-video-repo",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "录制网页产品教程视频与宣传短片的 agent skill",
+  "description": "web-tutorial-video agent skill 的开发仓库：skill 本体、测试和 harness 迭代工具",
+  "license": "MIT",
+  "workspaces": [
+    "skills/*"
+  ],
   "engines": {
     "node": ">=20"
   },
-  "dependencies": {
-    "@playwright/test": "^1.62.1"
+  "scripts": {
+    "test": "node --test --test-reporter=spec \"tests/**/*.test.mjs\"",
+    "validate": "node tools/validate-skill.mjs",
+    "check": "npm run validate && npm test",
+    "harness": "node harness/h2.mjs"
   }
 }
