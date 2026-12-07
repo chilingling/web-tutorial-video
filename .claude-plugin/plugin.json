@@ -1,0 +1,13 @@
+{
+  "name": "web-tutorial-video",
+  "version": "0.1.0",
+  "description": "录制网页产品的教程视频和功能宣传短片：脚本驱动浏览器按分镜操作并录屏，合成带字幕、片头片尾、封面和标注的成片，并自动质检。",
+  "author": {
+    "name": "chilingling",
+    "url": "https://github.com/chilingling"
+  },
+  "homepage": "https://github.com/chilingling/web-tutorial-video",
+  "repository": "https://github.com/chilingling/web-tutorial-video",
+  "license": "MIT",
+  "keywords": ["agent-skill", "claude-code", "tutorial", "screen-recording", "playwright", "ffmpeg", "video"]
+}

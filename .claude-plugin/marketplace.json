@@ -1,0 +1,15 @@
+{
+  "name": "web-tutorial-video",
+  "description": "web-tutorial-video skill 的插件市场",
+  "owner": {
+    "name": "chilingling",
+    "url": "https://github.com/chilingling"
+  },
+  "plugins": [
+    {
+      "name": "web-tutorial-video",
+      "source": "./",
+      "description": "录制网页产品的教程视频和功能宣传短片，产出带字幕、片头片尾、封面和标注的成片"
+    }
+  ]
+}
