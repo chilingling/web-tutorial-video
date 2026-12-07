@@ -1,0 +1,27 @@
+{
+  "claude": "claude",
+  "concurrency": 3,
+  "sessionConcurrency": 4,
+  "executor": {
+    "timeoutMinutes": 40,
+    "env": {
+      "ANTHROPIC_BASE_URL": "https://<Anthropic Messages 兼容网关>",
+      "ANTHROPIC_AUTH_TOKEN": "${DEEPSEEK_API_KEY}",
+      "ANTHROPIC_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-v4.1-flash"
+    }
+  },
+  "editor": {
+    "timeoutMinutes": 25,
+    "env": {
+      "ANTHROPIC_BASE_URL": "https://<Anthropic Messages 兼容网关>",
+      "ANTHROPIC_AUTH_TOKEN": "${DEEPSEEK_API_KEY}",
+      "ANTHROPIC_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-v4.1-flash"
+    }
+  }
+}

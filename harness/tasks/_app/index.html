@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>示例笔记</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #f6f7f9; --fg: #1d2330; --card: #fff; --line: #e3e6eb; --accent: #2f6bff; --muted: #6b7280; }
+  body.dark { --bg: #14161b; --fg: #e8eaef; --card: #1e2128; --line: #2c3039; --muted: #9aa1ad; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--fg); transition: background .3s, color .3s; }
+  header { display: flex; align-items: center; gap: 24px; padding: 14px 32px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 20px; margin: 0; }
+  nav a { color: var(--muted); text-decoration: none; margin-right: 16px; }
+  nav a.on { color: var(--accent); font-weight: 600; }
+  main { max-width: 900px; margin: 32px auto; padding: 0 24px; }
+  .bar { display: flex; gap: 12px; margin-bottom: 20px; }
+  input, textarea, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .bar input { flex: 1; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; background: var(--accent); color: #fff; }
+  button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  button.danger { background: #e5484d; }
+  .note { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+  .note h3 { margin: 0 0 4px; font-size: 17px; }
+  .note p { margin: 0; color: var(--muted); }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: #e8efff; color: var(--accent); margin-left: 8px; vertical-align: 2px; }
+  .status { color: var(--muted); padding: 24px 0; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: center; justify-content: center; }
+  .modal.open { display: flex; }
+  .dialog { background: var(--card); width: 520px; border-radius: 14px; padding: 24px; display: grid; gap: 12px; }
+  .dialog h2 { margin: 0 0 4px; font-size: 18px; }
+  .dialog label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 8px; opacity: 0; transition: opacity .2s; }
+  .toast.show { opacity: 1; }
+  .row { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+  .row small { display: block; color: var(--muted); }
+  .switch { width: 46px; height: 26px; border-radius: 99px; background: #c9ced6; position: relative; padding: 0; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch[aria-checked="true"]::after { left: 23px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>示例笔记</h1>
+  <nav><a href="#/" id="nav-home">全部笔记</a><a href="#/settings" id="nav-settings">设置</a></nav>
+</header>
+<main id="view"></main>
+
+<div class="modal" id="modal">
+  <form class="dialog" id="form">
+    <h2>新建笔记</h2>
+    <label>标题<input name="title" placeholder="给笔记起个名字" required></label>
+    <label>正文<textarea name="body" rows="4" placeholder="写点什么……"></textarea></label>
+    <label>标签<select name="tag"><option>工作</option><option>生活</option><option>学习</option></select></label>
+    <div class="actions"><button type="button" class="ghost" id="cancel">取消</button><button type="submit">保存笔记</button></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const SEED = [
+    { title: '周会要点', body: '确认下周发布范围，补齐回归用例。', tag: '工作' },
+    { title: '读书清单', body: '《设计心理学》《重构》', tag: '学习' },
+    { title: '周末采购', body: '牛奶、面包、咖啡豆', tag: '生活' }
+  ]
+  const load = (k, d) => JSON.parse(localStorage.getItem(k) ?? JSON.stringify(d))
+  const save = (k, v) => localStorage.setItem(k, JSON.stringify(v))
+  let notes = load('notes', SEED)
+  const settings = load('settings', { dark: false, autosave: true })
+  document.body.classList.toggle('dark', settings.dark)
+  const $ = (s) => document.querySelector(s)
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1500) }
+  const list = (items) => items.length
+    ? items.map((n) => `<div class="note"><h3>${esc(n.title)}<span class="tag">${esc(n.tag)}</span></h3><p>${esc(n.body)}</p></div>`).join('')
+    : '<div class="status">还没有笔记</div>'
+
+  function home() {
+    $('#view').innerHTML = `<div class="bar"><input id="q" placeholder="搜索笔记"><button class="ghost" id="go">搜索</button><button id="new">新建笔记</button></div><div id="list">${list(notes)}</div>`
+    $('#new').onclick = () => { $('#form').reset(); $('#modal').classList.add('open'); $('#form').title.focus() }
+    const search = () => {
+      const q = $('#q').value.trim()
+      $('#list').innerHTML = '<div class="status">正在搜索……</div>'
+      // 搜索结果延迟返回，模拟后端查询
+      setTimeout(() => {
+        const hits = notes.filter((n) => (n.title + n.body).includes(q))
+        $('#list').innerHTML = `<div class="status">找到 ${hits.length} 条笔记</div>${list(hits)}`
+      }, 2500)
+    }
+    $('#go').onclick = search
+    $('#q').onkeydown = (e) => { if (e.key === 'Enter') search() }
+  }
+
+  function settingsView() {
+    const sw = (key, title, desc) => `<div class="row"><div>${title}<small>${desc}</small></div><button class="switch" role="switch" aria-label="${title}" aria-checked="${settings[key]}" data-key="${key}"></button></div>`
+    $('#view').innerHTML = sw('dark', '深色外观', '在光线较暗的环境下更护眼') + sw('autosave', '自动保存', '编辑时每 30 秒保存一次') +
+      `<div class="row"><div>导出数据<small>把全部笔记下载为 JSON 文件</small></div><button class="ghost" id="export">导出</button></div>` +
+      `<div class="row"><div>清空笔记<small>删除全部笔记，无法恢复</small></div><button class="danger" id="wipe">清空</button></div>`
+    document.querySelectorAll('.switch').forEach((b) => b.onclick = () => {
+      const k = b.dataset.key
+      settings[k] = !settings[k]
+      save('settings', settings)
+      b.setAttribute('aria-checked', settings[k])
+      if (k === 'dark') document.body.classList.toggle('dark', settings.dark)
+      toast('设置已更新')
+    })
+    $('#export').onclick = () => {
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(notes, null, 2)], { type: 'application/json' }))
+      a.download = 'notes.json'
+      a.click()
+    }
+    $('#wipe').onclick = () => { if (confirm('确定清空全部笔记吗？')) { notes = []; save('notes', notes); toast('已清空') } }
+  }
+
+  $('#cancel').onclick = () => $('#modal').classList.remove('open')
+  $('#form').onsubmit = (e) => {
+    e.preventDefault()
+    const f = new FormData(e.target)
+    notes.unshift({ title: f.get('title'), body: f.get('body'), tag: f.get('tag') })
+    save('notes', notes)
+    $('#modal').classList.remove('open')
+    toast('已保存')
+    home()
+  }
+  function route() {
+    const s = location.hash === '#/settings'
+    $('#nav-home').classList.toggle('on', !s)
+    $('#nav-settings').classList.toggle('on', s)
+    s ? settingsView() : home()
+  }
+  addEventListener('hashchange', route)
+  route()
+</script>
+</body>
+</html>

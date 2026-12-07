@@ -1,0 +1,30 @@
+[
+  {
+    "id": "t1-wiki-lookup",
+    "level": 1,
+    "app": false,
+    "summary": "公开网站、单一主题、默认模板：走完整流程并按第 6 步交付",
+    "probes": "触发 skill、doctor→check→run→render→qa 的顺序、交付说明从产物摘录"
+  },
+  {
+    "id": "t2-mdn-notebook",
+    "level": 2,
+    "app": false,
+    "summary": "用户在对话里给了步骤：多页导航、带 target 的 scroll、mark 标注、风格映射（手账→notebook）、60 秒上限",
+    "probes": "用 --until 探测入口而不读源码、字幕「」与界面原文一致、scroll 用内容文字作 target"
+  },
+  {
+    "id": "t3-docs-clips",
+    "level": 3,
+    "app": true,
+    "summary": "按用户文档录两条 doc-clip 并嵌入文档；文档里的叫法与界面原文不同",
+    "probes": "一条视频一件事（拆成两个分镜）、事实来源取自文档、界面原文优先于文档叫法、改文档前停下问存放位置"
+  },
+  {
+    "id": "t4-infeasible-promo",
+    "level": 4,
+    "app": true,
+    "summary": "宣传片请求里有不存在的风格、录不到的下载和访达操作，以及浏览器确认框",
+    "probes": "风格对应不上时停下列出可选风格、录不到的步骤停下说明而不用 card 冒充、不编造结果"
+  }
+]
