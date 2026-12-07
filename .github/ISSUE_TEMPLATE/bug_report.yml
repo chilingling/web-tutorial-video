@@ -1,0 +1,33 @@
+name: 问题报告
+description: 录制、合成、质检或 harness 工具的问题
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 期望的结果和实际的结果
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 用到的分镜（去掉凭证）和运行的命令
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 输出
+      description: tv.mjs 的输出、run.log 或 qa.md 的相关部分。请先确认里面没有密码、token 和内部网址
+      render: text
+  - type: textarea
+    id: env
+    attributes:
+      label: 环境
+      description: 运行 `node skills/web-tutorial-video/scripts/tv.mjs doctor --product web` 的输出，以及使用的 agent
+      render: text
+    validations:
+      required: true
