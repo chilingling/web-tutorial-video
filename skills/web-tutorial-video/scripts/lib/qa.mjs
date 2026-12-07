@@ -154,7 +154,7 @@ export async function qa(runDir) {
     '字幕引用的界面文字',
     missing.length ? missing.map((m) => `${m.step}「${m.label}」画面中没有`).join('；') : '「」中的文字都出现在画面上',
     missing.length
-      ? '「」里只写界面上的原文；run 的 WARN 列出了画面上相近的文字，每步画面上的全部文字在 run-report.json 的 visible 字段'
+      ? '「」里只写界面上的原文；run 的 WARN 列出了画面上相近的文字，每步画面上的全部文字在运行目录的 visible.md'
       : ''
   )
 
@@ -324,7 +324,7 @@ export async function qa(runDir) {
     '',
     ...items.map((i) => `- ${i.level} ${i.name}：${i.detail}${i.fix ? `。建议：${i.fix}` : ''}`),
     '',
-    '字幕说到的画面内容（例如「README 开头」「结果列表」）是否真的出现，按 run-report.json 每步的 visible 字段核对。另外打开 contact.jpg（每步结束前的画面，顺序见 contact.md）检查遮挡、弹窗、白屏和翻译条这类整体画面问题；图里的小字不可靠，界面文字以 visible 为准。'
+    '字幕说到的画面内容（例如「README 开头」「结果列表」）是否真的出现，按运行目录 visible.md 的对应步骤核对。另外打开 contact.jpg（每步结束前的画面，顺序见运行目录的 contact.md）检查遮挡、弹窗、白屏和翻译条这类整体画面问题；图里的小字不可靠，界面文字以 visible.md 为准。需要单独看某一步的成片画面时，打开运行目录里的 render/sheet/NN.jpg（编号与 contact.md 的序号相同），不要从 final.mp4 抽帧，也不要为此另跑 ffmpeg。'
   ]
   fs.writeFileSync(path.join(runDir, 'qa.md'), md.join('\n') + '\n')
   fs.writeFileSync(path.join(runDir, 'qa.json'), JSON.stringify({ ok: !fails.length, items }, null, 2))

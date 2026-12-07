@@ -658,7 +658,7 @@ export class Runner {
           .catch(() => 0)
         if (c > 0) found = true
       }
-      const check = { step: step.id, label: q, found }
+      const check = { step: step.id, label: q, found, action: step.do, enter: !!step.enter }
       if (!found) {
         const seen = (await Promise.all(names.map((n) => this.visibleText(n)))).flat()
         check.nearby = [...new Set(seen.filter((t) => t.length <= 40))]

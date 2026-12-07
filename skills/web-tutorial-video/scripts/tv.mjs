@@ -100,7 +100,12 @@ async function doRun(file) {
   const warns = []
   for (const m of runner.labelChecks.filter((c) => !c.found)) {
     const near = m.nearby?.length ? `。画面上相近的文字：${m.nearby.map((t) => `「${t}」`).join('、')}` : ''
-    warns.push(`WARN ${m.step} 字幕引用的「${m.label}」没有出现在画面中，改成界面上的原文${near}`)
+    // type 带 enter 时页面可能在步骤结束前跳转，核对的是跳转后的画面
+    if (m.action === 'type' && m.enter)
+      warns.push(
+        `WARN ${m.step} 字幕引用的「${m.label}」没有出现在画面中：这一步的 type 带 "enter": true，回车后页面可能已经跳转，核对的是跳转后的画面。引用的文字是输入内容时，把输入和回车拆成 type（去掉 enter）和 press（"key": "Enter"）两步；是跳转后的结果时，把这条字幕移到后面的 wait 或 pause；都不是时，按相近的文字改成界面上的原文${near}`
+      )
+    else warns.push(`WARN ${m.step} 字幕引用的「${m.label}」没有出现在画面中，改成界面上的原文${near}`)
   }
   for (const c of runner.scrollChecks.filter((c) => Math.abs(c.moved) < 5))
     warns.push(
@@ -124,6 +129,14 @@ async function doRun(file) {
   report.warnings = warns
   writeJson(path.join(runDir, 'timeline.json'), runner.timeline())
   writeJson(path.join(runDir, 'run-report.json'), report)
+  // 每步画面文字另写一份纯文本：核对字幕和写下一步时直接读它，不用解析 run-report.json
+  const visibleLines = []
+  for (const s of report.steps ?? []) {
+    visibleLines.push(`## ${s.id}`)
+    for (const [page, text] of Object.entries(s.visible ?? {})) visibleLines.push(`${page}：${text}`)
+    visibleLines.push('')
+  }
+  fs.writeFileSync(path.join(runDir, 'visible.md'), redact(visibleLines.join('\n')))
   await runner.close()
   noteCreatedAccounts(runner, report)
   const missing = runner.videos
@@ -172,7 +185,7 @@ async function doRun(file) {
   for (const w of warns) console.log(w)
   for (const c of report.controls ?? []) {
     if (c.error) {
-      console.log(`${c.page} 页面的控件列表没有取到（${c.error}）：查看这一步的截图和 visible`)
+      console.log(`${c.page} 页面的控件列表没有取到（${c.error}）：查看这一步的截图和 visible.md`)
       continue
     }
     if (!c.items.length) {
@@ -182,14 +195,15 @@ async function doRun(file) {
     console.log(`${c.page} 页面上可见的可交互控件（最多 40 个，写下一步时可直接用作 target）：`)
     for (const it of c.items) console.log(`  ${it.seen}  →  ${JSON.stringify(it.target)}`)
   }
+  console.log(`每步画面上的文字：${path.join(runDir, 'visible.md')}`)
   const until = arg('--until')
   let code = 1
   if (!report.ok || warns.length) console.log('run 未通过：按上面的提示修改分镜后重新 run。')
   else if (until) {
     code = 0
-    console.log(
-      `已执行到 ${until}。每步画面上的文字在 run-report.json 的 visible 字段；确认无误后去掉 --until 完整运行`
-    )
+    console.log(`已执行到 ${until}。这一步画面上的文字：`)
+    for (const [page, text] of Object.entries(report.steps.at(-1)?.visible ?? {})) console.log(`  ${page}：${redact(text)}`)
+    console.log('用这些文字核对「」里的界面文字和字幕内容，确认无误后去掉 --until 完整运行')
   } else {
     code = 0
     console.log(`run 通过。下一步：${tvCmd('render', runDir)}`)

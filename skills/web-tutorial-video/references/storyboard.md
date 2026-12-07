@@ -103,6 +103,7 @@
 | --- | --- |
 | `run.log` | 运行过程中每步完成时写一行，用来看进度 |
 | `run-report.json` | 每一步的结果、耗时、截图；`createdAccounts` 是用凭证模板生成过账号的凭证名；`visible` 是这一步结束时画面上看得见的文字（按页面分）；`scrolled` 是 `scroll` 的实际位移（像素）；失败时有候选元素；`warnings` 是 run 的全部 WARN |
+| `visible.md` | 按步骤列出 `visible`：每个页面视口里看得见的文字，核对字幕时读它 |
 | `shots/` | 每一步结束时的截图，失败的带 `-FAILED` |
 | `answer-<步骤id>.txt` | 产品动作记录的 AI 回答；产品没有这类动作时没有这个文件 |
 | `timeline.json`、`video/` | 时间线与原始录像（`page` 模式每个页面一段，`desktop` 模式一段 `screen.mp4`），供 render 使用 |
