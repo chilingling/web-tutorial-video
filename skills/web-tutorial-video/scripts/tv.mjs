@@ -82,6 +82,8 @@ async function doRun(file) {
   const c = counts[spec.id]
   c[arg('--until') ? 'until' : 'full']++
   c.at = Date.now()
+  // --out 指向别处时，计数文件所在的目录可能还不存在
+  fs.mkdirSync(path.dirname(countFile), { recursive: true })
   fs.writeFileSync(countFile, JSON.stringify(counts, null, 2))
   console.log(
     `分镜 ${spec.id}：这是第 ${c.full} 次完整 run、第 ${c.until} 次 --until 探测（都含本次）。探测用了另一个 id 的分镜时，把那个 id 的次数也算上`
