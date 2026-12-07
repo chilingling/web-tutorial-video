@@ -55,3 +55,20 @@
    `<video>` 标签必须写在一行里：VitePress 不把多行的 `<video` 当成 HTML 块，`docs:build` 会报 `Invalid end tag`。路径相对当前 Markdown 文件。没有 `poster` 时浏览器显示第一帧，带片头的视频第一帧是空背景。视频下方附一句文字说明，或链接到 `transcript.md` 的内容。
 
 3. 不转成 GIF：同样内容的 GIF 体积是 MP4 的数倍，而且没有播放控制。
+
+## 后期处理
+
+成片之后的处理不在本 skill 的范围内：竖版或方形画面、按平台规格导出（体积、时长上限）、背景音乐、GIF 预览，以及剪辑用户提供的视频素材。用户要求这些时：
+
+- 可用的 skill 里有 `ffmpeg-skill`（https://github.com/kajisho5/ffmpeg-skill ，需要 Python 3.10 以上）时，把 `final.mp4` 交给它处理，命令写法以它的 SKILL.md 为准。下表的命令按 `final.mp4` 实际运行过：
+
+  | 用户要的 | 命令（在 ffmpeg-skill 目录下 `python3 scripts/<名字>.py`） |
+  | --- | --- |
+  | 竖版 9:16 | `fit.py final.mp4 --aspect 9:16 --width 1080 --fit pad`：保留完整画面、上下加黑边。不用 `--fit crop`，它会裁掉两侧的界面和字幕 |
+  | 按平台导出 | `export.py final.mp4 --preset youtube`（其他取值见 `export.py --list`；`--max-mb` 限制体积） |
+  | GIF 预览 | `export.py final.mp4 --preset gif`：480 px 宽、12 fps，时长与成片相同 |
+  | 背景音乐 | `audio.py final.mp4 --replace <音乐文件> --fade-out 3`：成片没有音轨，用 `--replace`，`--music` 会报「input has no audio stream」 |
+  | 核对平台要求 | `check.py <输出文件> --platform reels` |
+
+  竖版会让 16:9 的录屏只占画面约三分之一，界面文字变小。交付时把这一点告诉用户。
+- 没有 `ffmpeg-skill` 时，告诉用户这些处理不在本 skill 内，可以安装 ffmpeg-skill 或用自己的剪辑工具。不直接写 ffmpeg 命令处理成片。

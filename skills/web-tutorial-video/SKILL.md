@@ -1,8 +1,12 @@
 ---
 name: web-tutorial-video
 description: 录制网页产品的教程视频和功能宣传短片：脚本驱动浏览器按分镜操作并录屏，产出带字幕、片头片尾、封面和标注的 1440p 成片（可选 1080p、2160p），可选漫画、手账、像素等画面风格。适用于任意网站和 Web 应用的操作教程、使用演示、新功能宣传片、不带片头片尾的操作短片；产品需要专用页面、动作或启动配置（例如浏览器扩展）时，按 references/products.md 接入产品适配层。用户说「录个教程」「录操作视频」「做使用演示」「给新功能做个宣传视频」时使用。不用于静态截图，不剪辑用户提供的视频素材。
+license: MIT（字体按 SIL OFL 1.1，见 brand/fonts/FONTS.md）
+compatibility: 需要 Node.js 20 以上、带 libx264 的 ffmpeg 和 Playwright Chromium，录制时要能访问被录制的网站。桌面录制只支持 macOS 和 Windows。
+metadata:
+  version: "0.1.0"
+  repository: https://github.com/chilingling/web-tutorial-video
 ---
-
 
 # 录制产品教程与宣传视频
 
@@ -108,4 +112,4 @@ node <skill>/scripts/tv.mjs <命令> ...
 
 交付后用户只要求换风格、步骤指示、章节过渡、封面或上一段列出的其他合成字段时，对同一个运行目录重新执行 `render`（加对应参数，封面用 `--cover-title`、`--cover-step`，其他字段用 `--spec`；之前 `render` 用过且仍要保留的参数也要一起写上）和 `qa`，不重新 `run`，也不计入第 4 步的预算。
 
-成片需要放进用户文档时，按 [references/craft.md](references/craft.md) 的「交付与嵌入」处理。
+成片需要放进用户文档时，按 [references/craft.md](references/craft.md) 的「交付与嵌入」处理。用户要竖版、平台规格导出、背景音乐或 GIF 时，按同一文件的「后期处理」处理。
