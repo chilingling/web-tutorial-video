@@ -1,0 +1,264 @@
+diff --git a/SKILL.md b/SKILL.md
+index feb5d7f..1921376 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -13,7 +13,7 @@ metadata:
+ 你只写分镜文件 `tutorial.json`。启动浏览器、点击、录制、合成、质检全部由 `scripts/tv.mjs` 完成。脚本输出的错误信息就是修改指引：按提示改分镜，再重新运行。
+ 
+ - 只修改分镜文件。本 skill 的 `scripts/` 和 `products/` 保持原样，也不另写脚本代替它们。脚本自身报错（例如 JavaScript 异常、进程卡住）时停下，把输出和运行目录报告给用户。
+-- 命令直接运行，不接 `| tail`、`| head` 等管道，也不重定向到文件：输出里有下一步该做什么。`run` 可能持续几分钟，每步完成时输出一行，同时写进运行目录的 `run.log`。
++- 命令直接运行，不接 `| tail`、`| head` 等管道，也不重定向到文件：输出里有下一步该做什么。分镜文件用 Write/Edit 写，不用 heredoc、`cat >`、`for` 循环或 `curl`（会被拒绝）。`run` 可能持续几分钟，每步完成时输出一行。
+ - 密钥和账号密码只由用户提供：不要在仓库、`.env` 或其他目录里查找，也不要读取或输出 `~/.tutorial-video/` 下的模型配置文件和凭证文件。分镜里的账号和密码只写凭证的引用名（`"secret": "site.password"`，见 `references/storyboard.md` §凭证），脚本录制时从凭证文件取值。
+ - 视频里的操作路径和字幕只取自当前产品 `knowledge.md` §事实来源 列出的来源。用户要的内容在这些来源里找不到对应的操作时，停下来问用户。产品源码和构建产物不读，只为确认功能存不存在也不搜：观众照着视频操作，用的是文档里写的功能，源码里有、文档里没有的功能同样要问用户。
+ - 脚本默认（`"capture": "page"`）只录浏览器里的网页画面，浏览器外框是合成时画的，没有标签栏和工具栏。`"capture": "desktop"` 录真实屏幕（见 `references/storyboard.md`），用于两种情况：用户要求画面里有真实的浏览器窗口（标签栏、地址栏、工具栏）；教程里有浏览器弹出的系统文件夹对话框（Windows 的条件见 `references/windows.md` §桌面录制）。命令行、关闭和重新打开浏览器录不到。视频需要录不到的步骤时，停下告诉用户是哪几步，等用户决定。观众需要看到真实的操作过程，用 `card` 代替会让视频缺掉这些步骤。
+@@ -47,7 +47,7 @@ node <skill>/scripts/tv.mjs <命令> ...
+ ### 2. 确定内容
+ 
+ 1. 一条视频只讲一件事。用户要求的内容较多时，拆成多条视频，每条一个分镜文件。
+-2. 按产品知识的 §事实来源 找到这个主题的事实来源并读它，作为步骤和字幕的依据。
++2. 按产品知识的 §事实来源 找到这个主题的事实来源并读它，作为步骤和字幕的依据。录制本工作区的示例笔记（`http://localhost:55501/`）时，再读 [references/sample-notes.md](references/sample-notes.md)：已核对的界面文字、控件目标和操作限制；写进分镜前仍按 §事实来源 用 `--until` 在画面上确认一次。
+ 3. 读 [references/templates.md](references/templates.md)，按 §选模板 选：默认用 `tutorial`，用户要宣传片用 `promo`，用户要不带片头片尾的视频用 `doc-clip`。视频用在哪里（例如放进文档）不决定模板。
+ 4. 读 [references/craft.md](references/craft.md)：章节数量、章节标题、字幕和节奏的规则。
+ 
+@@ -74,9 +74,9 @@ node <skill>/scripts/tv.mjs <命令> ...
+ 
+ - 输出 `run 通过` 时进入第 5 步。
+ - 某一步 FAIL 时，输出里有失败原因和截图路径。带 `target` 的步骤还会列出当前页面上可见的候选元素和可以直接替换的 `target`，用它修改那一步，再重新 `run`。
+-- 有 `WARN` 时 `run` 不通过。WARN 有五类：字幕引用的文字不在画面上、`scroll` 后画面没动、`type` 的输入框原来就有文字，以及产品有 `ask` 动作时的 AI 回答为空或报错、回答缺少 `expect` 里的词，每条都写了改法。字幕引用的文字不在画面上时，WARN 会列出画面上相近的文字，用它替换「」里的内容；没有列出时，在 `run-report.json` 这一步的 `visible` 字段里找原文。`visible` 是每个页面视口里看得见的文字和输入框里的值，不含图片和合成时加的卡片；每页先按顺序收约 1500 字，之后只收按钮、标签这类短文字，内容很多时末尾标「（已截断）」。
++- 有 `WARN` 时 `run` 不通过。WARN 有五类：字幕引用的文字不在画面上、`scroll` 后画面没动、`type` 的目标原来就有文字（下拉框不能这样改选项），以及产品有 `ask` 动作时的 AI 回答为空或报错、回答缺少 `expect` 里的词，每条都写了改法。字幕引用的文字不在画面上时，WARN 会列出画面上相近的文字，用它替换「」里的内容；没有列出时，在运行目录的 `visible.md` 里找原文。`visible.md` 按步骤列出每个页面视口里看得见的文字和输入框里的值，不含图片和合成时加的卡片；每页先按顺序收约 1500 字，之后只收按钮、标签这类短文字，内容很多时末尾标「（已截断）」。
+ - 输出说明登录失败或登录次数受限时停下，把这一行报告给用户，不改分镜也不重新 `run`：登录接口常按账号限流，重复登录会让账号被锁定。
+-- 想先确认前几步，在 `run` 命令末尾加 `--until <步骤 id>`，只执行到这一步，再读 `run-report.json` 的 `visible` 字段确认画面内容。`--until` 结束时还会列出画面上各页面（当前页和同屏的停靠面板）可见的可交互控件，包括没有文字的开关，以及可以直接使用的 `target`；每页最多 40 个。写下一步时从这里取，不读产品源码，也不另写脚本查找。要找的控件不在列表里时，先用 `scroll` 或打开它所在的菜单，再探测一次。
++- 想先确认前几步，在 `run` 命令末尾加 `--until <步骤 id>`，只执行到这一步，再读运行目录的 `visible.md`（结束时也会打印这一步的文字）确认画面内容。探测分镜写同一个 `id`（例如 `probe`），次数累计在 `run` 开头那一行，不用自己数。`--until` 结束时还会列出画面上各页面（当前页和同屏的停靠面板）可见的可交互控件，包括没有文字的开关（定位不到的不会列出），以及可以直接使用的 `target`；每页最多 40 个。开关或复选框没有列出时，先试旁边文字的 `{"label": "…"}`。写下一步时从这里取，不读产品源码，也不另写脚本查找。要找的控件不在列表里时，先用 `scroll` 或打开它所在的菜单，再探测一次。
+ 
+ 预算：整个任务最多完整 `run` 4 次，`--until` 探测最多 12 次（产品有 `ask` 动作时，其中每个 `ask` 最多 2 次）；同一步连续失败 3 次也算用完。用完后停下，把最后一次 run 的输出和运行目录报告给用户，说明你试过哪些改法。
+ 
+@@ -91,10 +91,10 @@ node <skill>/scripts/tv.mjs <命令> ...
+ - 「人工审核」一项在用到凭证的视频里总会出现，不用修改，交付时原样转告用户。
+ - 其余 WARN 默认都按建议修改。只有用户明确要求的内容导致的 WARN（例如用户要求的长视频超过时长上限）可以保留，并在交付说明里写明原因。
+ - 用户给了时长（例如「30 秒到 1 分钟」）时，对照 `render` 输出的成片时长。短于用户给的下限时，加长展示结果的 `pause` 或补一个展示结果的步骤，回到第 4 步；只改了 `pause` 也要重新 `run`。
+-- 核对字幕与画面：对每条说到画面内容的字幕，在 `run-report.json` 对应步骤的 `visible` 字段里找到它说的内容。找不到时改字幕或改步骤。字幕里的界面文字以 `visible` 为准，不以看图的结果为准：看图能看清版面和大字，小字可能看错。
++- 核对字幕与画面：对每条说到画面内容的字幕，在运行目录 `visible.md` 的对应步骤里找到它说的内容。找不到时改字幕或改步骤。字幕里的界面文字以 `visible.md` 为准，不以看图的结果为准：看图能看清版面和大字，小字可能看错。
+ - 打开 `contact.jpg`（片头、每步结束前、片尾的成片画面，顺序见 `contact.md`），检查整体画面：有没有白屏、遮挡字幕说到的内容的弹窗或浮层、浏览器的翻译条或权限提示、推近后看不到字幕说到的内容。有问题时改步骤（例如加 `wait`），回到第 4 步。看不清或判断不了的项，在交付说明里写明哪一项没有核对，不当作没有问题。
+ 
+-完成判定：`qa` 结论为「通过」，每条说到画面内容的字幕都在 `visible` 里找到了对应文字，`contact.jpg` 里没有上面列出的问题。
++完成判定：`qa` 结论为「通过」，每条说到画面内容的字幕都在 `visible.md` 里找到了对应文字，`contact.jpg` 里没有上面列出的问题。
+ 
+ ### 6. 交付
+ 
+@@ -105,10 +105,10 @@ node <skill>/scripts/tv.mjs <命令> ...
+ - 事实来源（用户文档的路径或网址，或用户在对话里给的说明）。
+ - 完整 `run` 的次数和 `--until` 探测的次数（预算见第 4 步），以及每次失败的原因。次数取最后一次 `run` 开头输出的累计数，用过几个分镜 id 就把各自的数加起来。
+ - 有 `ask` 步骤时：AI 回答的要点（读运行目录里 `answer-*.txt` 的原文），以及它是否符合任务要求。
+-- 字幕与画面是怎么核对的（`visible` 字段），以及 `contact.jpg` 里看到了什么。
++- 字幕与画面是怎么核对的（`visible.md`），以及 `contact.jpg` 里看到了什么。
+ - 用到凭证时：`qa.md`「人工审核」一行的原文，请用户看片确认画面上没有明文密码和登录参数后再分享视频；`run` 输出过「生成了新账号」时，告诉用户按那一行里的文件清理注册的账号。
+ 
+-汇报里关于成片的说法从脚本产物摘录：推近、聚光灯和标注只写 `render.json` 的 `zooms`、`spotlights`、`marks` 里实际有的（为空就写「没有推近」，不按模板的默认行为推断），界面上的文字和数量（例如回答里有几条要点）看 `visible` 或 `answer-*.txt`。产物里查不到的不写。
++汇报里关于成片的说法从脚本产物摘录：推近、聚光灯和标注只写 `render.json` 的 `zooms`、`spotlights`、`marks` 里实际有的（为空就写「没有推近」，不按模板的默认行为推断），界面上的文字和数量（例如回答里有几条要点）看 `visible.md` 或 `answer-*.txt`。产物里查不到的不写。
+ 
+ 交付后用户只要求换风格、步骤指示、章节过渡、封面或上一段列出的其他合成字段时，对同一个运行目录重新执行 `render`（加对应参数，封面用 `--cover-title`、`--cover-step`，其他字段用 `--spec`；之前 `render` 用过且仍要保留的参数也要一起写上）和 `qa`，不重新 `run`，也不计入第 4 步的预算。
+ 
+diff --git a/products/web/knowledge.md b/products/web/knowledge.md
+index 05b3bc9..ec73e3f 100644
+--- a/products/web/knowledge.md
++++ b/products/web/knowledge.md
+@@ -5,7 +5,7 @@
+ ## 事实来源
+ 
+ - 操作路径取自用户在对话里给的说明，或用户指定的文档（文件路径或网址）。用户只说了主题、没说怎么操作，又没有给文档时，停下来请用户说明操作路径或提供文档。
+-- 字幕「」里的界面文字取自画面：先写一个只到入口的分镜，用 `run --until` 执行到这一步，按输出的控件列表和 `run-report.json` 的 `visible` 核对；再写到结果出现的那一步核对一次。入口或结果在画面上找不到时停下，把探测结果报告给用户。
++- 字幕「」里的界面文字取自画面：先写一个只到入口的分镜，用 `run --until` 执行到这一步，按输出的控件列表和运行目录的 `visible.md` 核对；再写到结果出现的那一步核对一次。入口或结果在画面上找不到时停下，把探测结果报告给用户。
+ - 不读网站的前端源码，也不另写脚本抓取页面。
+ 
+ 交付说明里写明事实来源是用户的哪段说明或哪份文档。
+diff --git b/references/sample-notes.md b/references/sample-notes.md
+new file mode 100644
+index 0000000..325f797
+--- /dev/null
++++ b/references/sample-notes.md
+@@ -0,0 +1,24 @@
++# 示例笔记（`http://localhost:55501/`）
++
++录制本工作区的示例笔记时读本文件。界面文字和控件目标取自 2026-12-07 的录制记录（含各自的 `--until` 探测）；界面改版后会变，写进分镜前仍按产品知识 §事实来源 用 `--until` 在画面上确认一次。
++
++## 首页与新建笔记
++
++- 顶部导航有「全部笔记」「设置」；首页搜索框 placeholder 是「搜索笔记」，右侧按钮是「新建笔记」。
++- 本工作区的 `docs/guide/notes.md` 写「新建」「保存」「深色模式」，界面原文是「新建笔记」「保存笔记」「深色外观」。字幕「」按界面原文写；视频标题和章节标题可以用文档的小节名。
++- 点「新建笔记」打开的窗口里有「标题」「正文」「标签」三个表单项；两个输入框的 placeholder 是「给笔记起个名字」「写点什么……」，标签下拉框默认显示「工作」，底部按钮是「取消」「保存笔记」。
++- 保存后页面顶部短暂出现「已保存」，新笔记排在列表最上面。这两项在点「保存笔记」那一步的 `visible` 里就能核对；结果 `pause` 只写「新笔记出现在列表最上面」。
++
++## 标签下拉框
++
++- 标签是原生 `<select>`。点开后选项弹层不在页面截图里。
++- 用 `press` ArrowDown 不改变选中项；在标签下拉框上按 Enter 会提交表单（等于保存）；用 `type` 往它输入会得到「这是下拉框，type 不能改变选项」的 WARN，值仍是「工作」。
++- `docs/guide/notes.md` 把标签写成「按需要选」：停在窗口里显示默认「工作」的一步，字幕只写默认值，不写「可以换」；也不为下拉框单独安排 `hover` 或 `click` 步骤。
++
++## 设置页与深色外观
++
++- 点导航「设置」进入设置页。`visible` 里的文字有「深色外观」「在光线较暗的环境下更护眼」「自动保存」「编辑时每 30 秒保存一次」「导出」「清空」。
++- 设置页的「清空」按钮说明是「删除全部笔记，无法恢复」，不要点。本任务的两个小节都用不到它。
++- 深色开关没有可读的文字控件，`--until` 的控件列表里不出现。点击文字「深色外观」不会切换；用 `{"label": "深色外观"}` 点击才会切换。不要用 `{"role": "switch"}`：`check` 要求 `role` 带 `name`，这个开关没有可读名字。
++- 切换后页面变深，页面顶部出现「设置已更新」。深色是否生效看截图；界面文字仍以 `visible` 为准。
++- 重新 `open` 同一网址后仍是深色。要证明「下次打开仍然是深色」，reopen 后停在列表或设置页的深色画面。
+diff --git a/references/storyboard.md b/references/storyboard.md
+index d49cbaa..33a0286 100644
+--- a/references/storyboard.md
++++ b/references/storyboard.md
+@@ -79,6 +79,8 @@
+ 
+ 不写 `exact` 时 `text`、`name` 按包含匹配：`{"text": "保存"}` 会先匹配到状态文字「未保存」。点按钮用 `role` 加 `name`；按钮名常带图标文字或快捷键（例如「保存 ⌘S」），这时不写 `exact`。
+ 
++原生 `<select>`（浏览器自带的下拉框）不能靠按键改选项：展开后的选项菜单是浏览器或系统的弹层，录不进画面；`press` 方向键可能不改变当前值，`press` Enter 会提交所在的表单，`type` 会被当成输入框并报 WARN（下拉框不能这样改选项）。不要为下拉框单独安排 `hover` 或 `click` 步骤：目标常定位不到，会浪费一次 run。文档把选项写成「按需要」「可以」这类可选操作时，停在默认值，字幕只写默认值；文档要求改成某个选项时，停下问用户，不用按键或 `card` 代替。
++
+ ## 凭证
+ 
+ 账号和密码放在用户自己的凭证文件 `~/.tutorial-video/credentials.json`（环境变量 `TV_CREDENTIALS_FILE` 可以指定别的路径），由用户创建和填写。你不创建、不读取、不查找这个文件，`doctor <分镜>` 的「凭证」一行会说明分镜用到的凭证是否都配好了。文件格式：
+@@ -103,6 +105,7 @@
+ | --- | --- |
+ | `run.log` | 运行过程中每步完成时写一行，用来看进度 |
+ | `run-report.json` | 每一步的结果、耗时、截图；`createdAccounts` 是用凭证模板生成过账号的凭证名；`visible` 是这一步结束时画面上看得见的文字（按页面分）；`scrolled` 是 `scroll` 的实际位移（像素）；失败时有候选元素；`warnings` 是 run 的全部 WARN |
++| `visible.md` | 按步骤列出 `visible`：每一步结束时画面上看得见的文字，用来核对字幕和画面 |
+ | `shots/` | 每一步结束时的截图，失败的带 `-FAILED` |
+ | `answer-<步骤id>.txt` | 产品动作记录的 AI 回答；产品没有这类动作时没有这个文件 |
+ | `timeline.json`、`video/` | 时间线与原始录像（`page` 模式每个页面一段，`desktop` 模式一段 `screen.mp4`），供 render 使用 |
+diff --git a/references/templates.md b/references/templates.md
+index 1f8fa02..63a6553 100644
+--- a/references/templates.md
++++ b/references/templates.md
+@@ -105,6 +105,12 @@ node <skill>/scripts/tv.mjs render <运行目录> --indicator band --transition
+ - 首帧就是产品画面：第一步通常是 `open`，加载过程会自动剪掉。
+ - 不写 `end`，最后一帧停 1.5 秒。
+ 
++配给文档的一个小节时：
++
++- 文档的一个小节配一条视频；小节内容超过一条视频的时长上限时，按操作阶段拆成几条。每条视频的每一步要能对回小节里的一条步骤或它的结果；对不上的操作不拍。
++- 最后一步停在能让观众确认小节承诺的结果的画面上：结果先出现，字幕再说它。小节没承诺的结果不写进字幕。
++- 小节写「按需要」「可选」的字段，停在显示默认值的那一步。操作没演示，字幕里就不写这个操作能怎么改。
++
+ ## 署名与品牌变体
+ 
+ 默认署名写在产品目录的 `products/<产品>/brand.json`（`name`、`logo`、`org`、`slogan`、`outro`），产品没有这个文件时没有默认署名，片头片尾只显示 `productName`。同一个产品要出不同署名的视频时（例如社区版片尾放公众号和 GitHub 二维码，企业版放接口人和企业版下载二维码），每种署名写一个品牌变体文件 `<变体名>.json`，分镜顶层写 `"brand": "<变体名>"` 选用它。变体文件放在下面两处之一，两处不能有同名文件：
+diff --git a/scripts/lib/qa.mjs b/scripts/lib/qa.mjs
+index 2aa768a..3e11e9f 100644
+--- a/scripts/lib/qa.mjs
++++ b/scripts/lib/qa.mjs
+@@ -154,7 +154,7 @@ export async function qa(runDir) {
+     '字幕引用的界面文字',
+     missing.length ? missing.map((m) => `${m.step}「${m.label}」画面中没有`).join('；') : '「」中的文字都出现在画面上',
+     missing.length
+-      ? '「」里只写界面上的原文；run 的 WARN 列出了画面上相近的文字，每步画面上的全部文字在 run-report.json 的 visible 字段'
++      ? '「」里只写界面上的原文；run 的 WARN 列出了画面上相近的文字，每步画面上的全部文字在运行目录的 visible.md'
+       : ''
+   )
+ 
+@@ -324,7 +324,7 @@ export async function qa(runDir) {
+     '',
+     ...items.map((i) => `- ${i.level} ${i.name}：${i.detail}${i.fix ? `。建议：${i.fix}` : ''}`),
+     '',
+-    '字幕说到的画面内容（例如「README 开头」「结果列表」）是否真的出现，按 run-report.json 每步的 visible 字段核对。另外打开 contact.jpg（每步结束前的画面，顺序见 contact.md）检查遮挡、弹窗、白屏和翻译条这类整体画面问题；图里的小字不可靠，界面文字以 visible 为准。'
++    '字幕说到的画面内容（例如「README 开头」「结果列表」）是否真的出现，按运行目录 visible.md 的对应步骤核对。另外打开 contact.jpg（每步结束前的画面，顺序见 contact.md）检查遮挡、弹窗、白屏和翻译条这类整体画面问题；图里的小字不可靠，界面文字以 visible.md 为准。需要放大看某一帧时读运行目录里的 render/sheet/NN.jpg（编号与 contact.md 相同），不要从 final.mp4 抽帧，也不要为此另跑 ffmpeg；字幕的文字和出现时间以 final.srt 为准。'
+   ]
+   fs.writeFileSync(path.join(runDir, 'qa.md'), md.join('\n') + '\n')
+   fs.writeFileSync(path.join(runDir, 'qa.json'), JSON.stringify({ ok: !fails.length, items }, null, 2))
+diff --git a/scripts/lib/runner.mjs b/scripts/lib/runner.mjs
+index 657b8a0..572c8ed 100644
+--- a/scripts/lib/runner.mjs
++++ b/scripts/lib/runner.mjs
+@@ -745,17 +745,22 @@ export class Runner {
+         const text = s.secret ? this.secretValue(s.secret) : s.text
+         await this.click(s.target, { mark: !!s.mark })
+         const page = this.page(s.target.page ?? this.active)
+-        // 输入框原来就有文字（预填的模板、上次的值）而没写 clear 时，新文字会接在后面，run 给 WARN
++        // 输入框原来就有文字（预填的模板、上次的值）而没写 clear 时，新文字会接在后面，run 给 WARN。
++        // 下拉框的 value 是当前选项，type 不能改变它，单独报
+         if (!s.clear && !s.secret) {
+           const before = await page
+             .evaluate(() => {
+               let a = document.activeElement
+               while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement
+-              if (!a) return ''
+-              return 'value' in a && typeof a.value === 'string' ? a.value : a.isContentEditable ? a.innerText : ''
++              if (!a) return { text: '', tag: '' }
++              return {
++                text: 'value' in a && typeof a.value === 'string' ? a.value : a.isContentEditable ? a.innerText : '',
++                tag: a.tagName
++              }
+             })
+-            .catch(() => '')
+-          if (before.trim()) this.typeChecks.push({ step: s.id, before: before.trim().slice(0, 40) })
++            .catch(() => ({ text: '', tag: '' }))
++          if (before.text.trim())
++            this.typeChecks.push({ step: s.id, before: before.text.trim().slice(0, 40), tag: before.tag })
+         }
+         if (s.clear) {
+           await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
+diff --git a/scripts/lib/secrets.mjs b/scripts/lib/secrets.mjs
+index dd0e1e3..40f5854 100644
+--- a/scripts/lib/secrets.mjs
++++ b/scripts/lib/secrets.mjs
+@@ -1,4 +1,4 @@
+-// 凭证与脱敏。脚本的全部文字输出（stdout、stderr、run.log、timeline.json、run-report.json、answer-*.txt）都经过 redact：
++// 凭证与脱敏。脚本的全部文字输出（stdout、stderr、run.log、timeline.json、run-report.json、visible.md、answer-*.txt）都经过 redact：
+ // - 登记过的值：密码、token、模型 apiKey 换成 ***；账号、邮箱换成引用名（如 <public.account>），字幕核对照常可用。
+ // - URL：userinfo 和鉴权参数（ticket、code、access_token…）的值换成 ***。
+ // 画面上是否出现明文由用户人工审核，这里只管文字。
+diff --git a/scripts/tv.mjs b/scripts/tv.mjs
+index 6547eb6..b6cc3d9 100644
+--- a/scripts/tv.mjs
++++ b/scripts/tv.mjs
+@@ -108,7 +108,9 @@ async function doRun(file) {
+     )
+   for (const c of runner.typeChecks)
+     warns.push(
+-      `WARN ${c.step} 输入框原来就有文字「${c.before}」，新输入的文字接在了它后面。要替换原来的文字，这一步加 "clear": true`
++      c.tag === 'SELECT'
++        ? `WARN ${c.step} 这是下拉框，当前选项「${c.before}」，type 不能改变选项。删掉这一步；文档要求改选项时停下问用户`
++        : `WARN ${c.step} 输入框原来就有文字「${c.before}」，新输入的文字接在了它后面。要替换原来的文字，这一步加 "clear": true`
+     )
+   // 回答有问题时 qa 必然不通过，在 run 这一步就指出，不白跑 render
+   for (const a of runner.answers) {
+@@ -124,6 +126,14 @@ async function doRun(file) {
+   report.warnings = warns
+   writeJson(path.join(runDir, 'timeline.json'), runner.timeline())
+   writeJson(path.join(runDir, 'run-report.json'), report)
++  // 每步画面文字单独写一份，核对字幕和写下一步时读它，不用自己解析 run-report.json
++  const visibleLines = []
++  for (const s of report.steps ?? []) {
++    visibleLines.push(`## ${s.id}`)
++    for (const [pageName, text] of Object.entries(s.visible ?? {})) visibleLines.push(`${pageName}：${text}`)
++    visibleLines.push('')
++  }
++  fs.writeFileSync(path.join(runDir, 'visible.md'), redact(visibleLines.join('\n')))
+   await runner.close()
+   noteCreatedAccounts(runner, report)
+   const missing = runner.videos
+@@ -172,7 +182,7 @@ async function doRun(file) {
+   for (const w of warns) console.log(w)
+   for (const c of report.controls ?? []) {
+     if (c.error) {
+-      console.log(`${c.page} 页面的控件列表没有取到（${c.error}）：查看这一步的截图和 visible`)
++      console.log(`${c.page} 页面的控件列表没有取到（${c.error}）：查看这一步的截图和 visible.md`)
+       continue
+     }
+     if (!c.items.length) {
+@@ -182,14 +192,16 @@ async function doRun(file) {
+     console.log(`${c.page} 页面上可见的可交互控件（最多 40 个，写下一步时可直接用作 target）：`)
+     for (const it of c.items) console.log(`  ${it.seen}  →  ${JSON.stringify(it.target)}`)
+   }
++  console.log(`每步画面上的文字：${path.join(runDir, 'visible.md')}`)
+   const until = arg('--until')
+   let code = 1
+   if (!report.ok || warns.length) console.log('run 未通过：按上面的提示修改分镜后重新 run。')
+   else if (until) {
+     code = 0
+-    console.log(
+-      `已执行到 ${until}。每步画面上的文字在 run-report.json 的 visible 字段；确认无误后去掉 --until 完整运行`
+-    )
++    const last = report.steps.at(-1)
++    console.log(`已执行到 ${until}。这一步画面上的文字（visible）：`)
++    for (const [page, text] of Object.entries(last?.visible ?? {})) console.log(`  ${page}: ${text}`)
++    console.log('用这些文字核对「」里的界面文字和字幕内容，确认无误后去掉 --until 完整运行')
+   } else {
+     code = 0
+     console.log(`run 通过。下一步：${tvCmd('render', runDir)}`)

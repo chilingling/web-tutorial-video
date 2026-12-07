@@ -1,0 +1,44 @@
+diff --git a/products/web/knowledge.md b/products/web/knowledge.md
+index 05b3bc9..b2dd6c8 100644
+--- a/products/web/knowledge.md
++++ b/products/web/knowledge.md
+@@ -5,7 +5,7 @@
+ ## 事实来源
+ 
+ - 操作路径取自用户在对话里给的说明，或用户指定的文档（文件路径或网址）。用户只说了主题、没说怎么操作，又没有给文档时，停下来请用户说明操作路径或提供文档。
+-- 字幕「」里的界面文字取自画面：先写一个只到入口的分镜，用 `run --until` 执行到这一步，按输出的控件列表和 `run-report.json` 的 `visible` 核对；再写到结果出现的那一步核对一次。入口或结果在画面上找不到时停下，把探测结果报告给用户。
++- 字幕「」里的界面文字取自画面：先写一个只到入口的分镜（`tutorial` 也要 2 章，把入口和后续步骤拆成两章），用 `run --until` 执行到这一步，按输出的控件列表和 `run-report.json` 的 `visible` 核对；再写到结果出现的那一步核对一次。入口或结果在画面上找不到时停下，把探测结果报告给用户。
+ - 不读网站的前端源码，也不另写脚本抓取页面。
+ 
+ 交付说明里写明事实来源是用户的哪段说明或哪份文档。
+diff --git a/scripts/lib/qa.mjs b/scripts/lib/qa.mjs
+index 2aa768a..5a948b8 100644
+--- a/scripts/lib/qa.mjs
++++ b/scripts/lib/qa.mjs
+@@ -324,7 +324,7 @@ export async function qa(runDir) {
+     '',
+     ...items.map((i) => `- ${i.level} ${i.name}：${i.detail}${i.fix ? `。建议：${i.fix}` : ''}`),
+     '',
+-    '字幕说到的画面内容（例如「README 开头」「结果列表」）是否真的出现，按 run-report.json 每步的 visible 字段核对。另外打开 contact.jpg（每步结束前的画面，顺序见 contact.md）检查遮挡、弹窗、白屏和翻译条这类整体画面问题；图里的小字不可靠，界面文字以 visible 为准。'
++    '字幕说到的画面内容（例如「README 开头」「结果列表」）是否真的出现，按 run-report.json 每步的 visible 字段核对。另外打开 contact.jpg（每步结束前的画面，顺序见运行目录的 contact.md）检查遮挡、弹窗、白屏和翻译条这类整体画面问题；图里的小字不可靠，界面文字以 visible 为准。需要单独看某一步的成片画面时，打开运行目录 `render/sheet/01.jpg` 这类单帧图片（编号对应 contact.md 的序号）；不要为了查看画面另跑 ffmpeg 抽帧。'
+   ]
+   fs.writeFileSync(path.join(runDir, 'qa.md'), md.join('\n') + '\n')
+   fs.writeFileSync(path.join(runDir, 'qa.json'), JSON.stringify({ ok: !fails.length, items }, null, 2))
+diff --git a/scripts/lib/targets.mjs b/scripts/lib/targets.mjs
+index 2344250..145c35f 100644
+--- a/scripts/lib/targets.mjs
++++ b/scripts/lib/targets.mjs
+@@ -210,7 +210,12 @@ export async function listControls(page, pageName) {
+     const kind = c.role ?? (c.tag === 'input' ? 'input' : c.tag)
+     const label = c.text || c.aria || c.ph
+     const showNear = c.near && (!label || n > 1)
+-    out.push({ seen: `${kind} "${label || '（无文字）'}"${showNear ? `，所在卡片或行「${c.near}」` : ''}`, target })
++    // 只有 aria-label 的控件（例如图标按钮）：target 能定位，但这个名称不是控件在画面上显示的文字
++    const ariaOnly = !c.text && !!c.aria && !c.ph
++    out.push({
++      seen: `${kind} "${label || '（无文字）'}"${showNear ? `，所在卡片或行「${c.near}」` : ''}${ariaOnly ? '，名称来自无障碍属性，不是画面上的文字（字幕不要用「」引用）' : ''}`,
++      target
++    })
+     if (out.length >= 40) break
+   }
+   return out

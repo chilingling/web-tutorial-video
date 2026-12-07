@@ -1,0 +1,60 @@
+{
+  "id": "wiki-search",
+  "productName": "维基百科",
+  "title": "在维基百科查一个词条",
+  "subtitle": "无需登录 · 任意浏览器",
+  "chapters": [
+    {
+      "title": "打开维基百科",
+      "steps": [
+        {
+          "id": "open",
+          "do": "open",
+          "url": "https://zh.wikipedia.org/wiki/Wikipedia:%E9%A6%96%E9%A1%B5",
+          "say": "打开中文维基百科首页"
+        }
+      ]
+    },
+    {
+      "title": "搜索词条",
+      "steps": [
+        {
+          "id": "search",
+          "do": "type",
+          "target": {
+            "placeholder": "搜索维基百科"
+          },
+          "text": "长城",
+          "say": "在顶部搜索框输入「长城」"
+        },
+        {
+          "id": "submit",
+          "do": "press",
+          "key": "Enter",
+          "say": "按回车，打开这个词条"
+        },
+        {
+          "id": "result",
+          "do": "wait",
+          "target": {
+            "role": "heading",
+            "name": "长城"
+          },
+          "timeout": 15000
+        },
+        {
+          "id": "done",
+          "do": "pause",
+          "ms": 1800,
+          "say": "词条页打开，标题下方是正文"
+        }
+      ]
+    }
+  ],
+  "end": {
+    "title": "找到了词条",
+    "lines": [
+      "下一步：用目录跳到想看的章节"
+    ]
+  }
+}
