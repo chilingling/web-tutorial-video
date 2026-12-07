@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { parseTrajectory, renderTrajectory, signalsOf } from '../harness/lib/evidence.mjs'
+import { finalReply, parseTrajectory, renderTrajectory, signalsOf } from '../harness/lib/evidence.mjs'
 
 const FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures/trajectory.jsonl')
 const events = parseTrajectory(fs.readFileSync(FIXTURE, 'utf8'))
@@ -44,4 +44,21 @@ test('pipe-output 只看调用 tv.mjs 的那一段命令：heredoc 写分镜后�
   assert.deepEqual(signalsOf(ev(heredoc)).violations, [])
   assert.deepEqual(signalsOf(ev('mkdir -p x && node s/tv.mjs check a.json 2>&1')).violations, [])
   assert.deepEqual(signalsOf(ev('node s/tv.mjs run a.json > log.txt')).violations.map((v) => v.rule), ['pipe-output'])
+})
+
+test('finalReply 拼接最后一次工具调用之后的全部文字消息', () => {
+  const split = [
+    { type: 'assistant', message: { content: [{ type: 'text', text: '先看一下' }, { type: 'tool_use', name: 'Read', input: {} }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', content: 'ok' }] } },
+    { type: 'assistant', message: { content: [{ type: 'thinking', thinking: '…' }] } },
+    { type: 'assistant', message: { content: [{ type: 'text', text: '<edits>\na' }] } },
+    { type: 'assistant', message: { content: [{ type: 'thinking', thinking: '…' }] } },
+    { type: 'assistant', message: { content: [{ type: 'text', text: 'b\n</edits>' }] } },
+    { type: 'result', result: 'b\n</edits>' }
+  ]
+  assert.equal(finalReply(split), '<edits>\nab\n</edits>')
+})
+
+test('finalReply 没有文字消息时退回 result 字段', () => {
+  assert.equal(finalReply([{ type: 'result', result: '完成' }]), '完成')
 })

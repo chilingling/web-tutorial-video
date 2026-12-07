@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { parseTrajectory, redactText } from './evidence.mjs'
+import { finalReply, parseTrajectory, redactText } from './evidence.mjs'
 
 /**
  * 会话环境：隔离的 HOME 让它读不到使用者的全局 CLAUDE.md、skill、插件和 MCP 配置；
@@ -24,7 +24,7 @@ export function sessionEnv({ home, extra = {} }) {
 }
 
 /**
- * 运行一次会话。返回 { events, result, timedOut, code }；轨迹写到 logFile（已替换密钥）。
+ * 运行一次会话。返回 { events, result, timedOut, code }，result 是最终回复（见 finalReply）；轨迹写到 logFile（已替换密钥）。
  * tools：放行的工具；disallowed：显式禁用的工具
  */
 export function runClaude({ bin, cwd, prompt, env, tools, disallowed = [], timeoutMs, logFile, secrets = [] }) {
@@ -65,8 +65,7 @@ export function runClaude({ bin, cwd, prompt, env, tools, disallowed = [], timeo
       fs.rmSync(raw, { force: true })
       if (stderr.trim()) fs.writeFileSync(`${logFile}.stderr.txt`, redactText(stderr, secrets))
       const events = parseTrajectory(text)
-      const result = events.findLast((e) => e.type === 'result')?.result ?? ''
-      resolve({ events, result: String(result), timedOut, code })
+      resolve({ events, result: finalReply(events), timedOut, code })
     })
   })
 }

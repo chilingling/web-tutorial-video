@@ -105,7 +105,7 @@ export function signalsOf(events) {
     for (const r of RULES) if (r.test(c)) violations.push({ rule: r.rule, note: r.note, call: brief(c) })
   if (runCounts.full > 4 || runCounts.until > 12)
     violations.push({ rule: 'budget', note: 'SKILL.md 第 4 步：完整 run 最多 4 次，--until 最多 12 次', call: JSON.stringify(runCounts) })
-  const finalText = String(result.result ?? lastAssistantText(events) ?? '')
+  const finalText = finalReply(events)
   const usage = result.usage ?? {}
   return {
     skillInvoked: calls.some((c) => c.name === 'Skill' && /web-tutorial-video/.test(JSON.stringify(c.input))),
@@ -129,10 +129,20 @@ export function signalsOf(events) {
   }
 }
 
-function lastAssistantText(events) {
-  for (const e of [...events].reverse())
-    for (const c of contentOf(e)) if (e.type === 'assistant' && c.type === 'text') return c.text
-  return ''
+/**
+ * 会话的最终回复：最后一次工具调用之后的全部文字消息按顺序拼接。
+ * 模型可能把一段回复拆成几条消息（中间夹着 thinking），result 字段只有最后一条
+ */
+export function finalReply(events) {
+  let parts = []
+  for (const e of events) {
+    if (e.type !== 'assistant') continue
+    for (const c of contentOf(e)) {
+      if (c.type === 'tool_use') parts = []
+      else if (c.type === 'text') parts.push(c.text)
+    }
+  }
+  return parts.length ? parts.join('') : String(events.findLast((e) => e.type === 'result')?.result ?? '')
 }
 
 const brief = (c) => `${c.name} ${clip(c.name === 'Bash' ? c.input.command : JSON.stringify(c.input), 200)}`
