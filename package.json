@@ -12,7 +12,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test --test-reporter=spec \"tests/**/*.test.mjs\"",
+    "test": "node --test --test-reporter=spec tests/*.test.mjs",
     "validate": "node tools/validate-skill.mjs",
     "check": "npm run validate && npm test",
     "harness": "node harness/h2.mjs"
